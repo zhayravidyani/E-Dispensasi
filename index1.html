@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Dispensasi SMAN 1 Magetan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --maroon-primary: #800000;
+            --maroon-dark: #600000;
+            --maroon-light: #a52a2a;
+        }
+        body {
+            background-color: #f8fafc;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .bg-maroon { background-color: var(--maroon-primary); }
+        .text-maroon { color: var(--maroon-primary); }
+        .border-maroon { border-color: var(--maroon-primary); }
+        .hover-maroon:hover { background-color: var(--maroon-dark); }
+        
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white; }
+            main { padding: 0 !important; }
+        }
+        .print-only { display: none; }
+    </style>
+</head>
+<body class="antialiased text-slate-900">
+
+    <div class="min-h-screen flex flex-col md:flex-row">
+        <!-- Sidebar -->
+        <aside class="w-full md:w-72 bg-maroon text-white flex-shrink-0 no-print shadow-xl z-10 flex flex-col">
+            <div class="p-8 text-center border-b border-maroon-light">
+                <img src="https://smasa-magetan.sch.id/wp-content/uploads/2023/06/LOGO-SMA-NEGERI-1-MAGETAN-258x300.png" 
+                     alt="Logo SMASA" 
+                     class="w-20 h-20 mx-auto mb-4 bg-white p-2 rounded-2xl shadow-inner object-contain"
+                     onerror="this.src='https://via.placeholder.com/150?text=SMASA'">
+                <h1 class="text-xl font-black uppercase tracking-tighter">E-Dispensasi</h1>
+                <p class="text-[10px] opacity-60 font-medium tracking-[0.2em]">SMAN 1 MAGETAN</p>
+            </div>
+            
+            <nav class="mt-8 px-4 space-y-2 flex-1">
+                <button onclick="showSection('dashboard')" class="w-full flex items-center gap-3 py-3 px-4 rounded-xl hover:bg-white/10 transition-all border-l-4 border-transparent" id="btn-dashboard">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Dashboard
+                </button>
+                <button onclick="showSection('form')" class="w-full flex items-center gap-3 py-3 px-4 rounded-xl hover:bg-white/10 transition-all border-l-4 border-transparent" id="btn-form">
+                    <i data-lucide="file-plus" class="w-5 h-5"></i> Ajukan Dispensasi
+                </button>
+                <button onclick="showSection('history')" class="w-full flex items-center gap-3 py-3 px-4 rounded-xl hover:bg-white/10 transition-all border-l-4 border-transparent" id="btn-history">
+                    <i data-lucide="history" class="w-5 h-5"></i> Riwayat & Cetak
+                </button>
+            </nav>
+
+            <!-- Profile Footer Sidebar -->
+            <div class="p-4 border-t border-maroon-light bg-maroon-dark/30">
+                <div class="flex items-center gap-3 px-2 py-2">
+                    <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center border border-white/30">
+                        <i data-lucide="user" class="w-6 h-6"></i>
+                    </div>
+                    <div class="overflow-hidden">
+                        <p class="text-xs font-bold truncate">Admin Kesiswaan</p>
+                        <p class="text-[10px] opacity-60 truncate">Petugas Piket</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col min-h-screen overflow-hidden">
+            <header class="bg-white border-b p-4 md:px-8 flex justify-between items-center no-print">
+                <div>
+                    <h2 id="section-title" class="text-xl font-bold text-slate-800">Dashboard</h2>
+                    <p id="current-date" class="text-xs text-slate-400 font-medium"></p>
+                </div>
+            </header>
+
+            <div class="flex-1 p-4 md:p-8 overflow-y-auto no-print bg-slate-50">
+                <!-- Dashboard Statistics & Panduan -->
+                <section id="dashboard" class="space-y-6">
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
+                            <div class="p-3 bg-blue-50 text-blue-600 rounded-xl">
+                                <i data-lucide="list" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <p class="text-slate-400 text-[10px] font-bold uppercase tracking-wider">Total Pengajuan</p>
+                                <h3 class="text-3xl font-black text-slate-800" id="stat-total">0</h3>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
+                            <div class="p-3 bg-green-50 text-green-600 rounded-xl">
+                                <i data-lucide="check-circle" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <p class="text-slate-400 text-[10px] font-bold uppercase tracking-wider">Disetujui</p>
+                                <h3 class="text-3xl font-black text-green-600" id="stat-approved">0</h3>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
+                            <div class="p-3 bg-orange-50 text-orange-600 rounded-xl">
+                                <i data-lucide="clock" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <p class="text-slate-400 text-[10px] font-bold uppercase tracking-wider">Pending</p>
+                                <h3 class="text-3xl font-black text-orange-500" id="stat-pending">0</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panduan Singkat -->
+                    <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+                        <div class="flex items-center gap-2 mb-6 text-maroon">
+                            <i data-lucide="help-circle" class="w-6 h-6"></i>
+                            <h3 class="text-lg font-black uppercase tracking-tight">Panduan Penggunaan</h3>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                            <div class="space-y-3">
+                                <div class="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-sm">1</div>
+                                <h4 class="font-bold text-slate-800">Isi Formulir</h4>
+                                <p class="text-sm text-slate-500 leading-relaxed">Pilih menu <span class="font-semibold">Ajukan Dispensasi</span> dan masukkan data diri serta alasan meninggalkan sekolah secara lengkap.</p>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-sm">2</div>
+                                <h4 class="font-bold text-slate-800">Tunggu Approval</h4>
+                                <p class="text-sm text-slate-500 leading-relaxed">Cek status di menu <span class="font-semibold">Riwayat</span>. Hubungi Guru Piket atau Kesiswaan untuk memvalidasi pengajuan Anda.</p>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-sm">3</div>
+                                <h4 class="font-bold text-slate-800">Cetak Surat</h4>
+                                <p class="text-sm text-slate-500 leading-relaxed">Jika status sudah <span class="text-green-600 font-semibold">Disetujui</span>, tombol cetak akan muncul. Cetak surat untuk bukti izin keluar gerbang.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Form Pengajuan -->
+                <section id="form" class="hidden max-w-2xl mx-auto">
+                    <div class="bg-white p-8 rounded-3xl shadow-xl border border-slate-100">
+                        <form id="dispensation-form" onsubmit="handleSubmit(event)" class="space-y-6">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Nama Lengkap Siswa</label>
+                                <input type="text" id="Nama" required class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-maroon outline-none" placeholder="Nama sesuai absensi">
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Kelas</label>
+                                    <select id="Kelas" required class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-maroon outline-none">
+                                        <option value="">Pilih Kelas</option>
+                                        <option>X-1</option><option>X-2</option><option>X-3</option>
+                                        <option>XI-MIPA 1</option><option>XI-IPS 1</option>
+                                        <option>XII-MIPA 1</option><option>XII-IPS 1</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">NISN</label>
+                                    <input type="number" id="NISN" required class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-maroon outline-none">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Alasan</label>
+                                <textarea id="Alasan" rows="3" required class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-maroon outline-none" placeholder="Alasan meninggalkan KBM"></textarea>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Mulai (Jam)</label>
+                                    <input type="time" id="Mulai" required class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-maroon outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Selesai (Jam)</label>
+                                    <input type="time" id="Selesai" required class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-maroon outline-none">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full bg-maroon text-white font-bold py-4 rounded-2xl hover:bg-black shadow-lg transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="send" class="w-5 h-5"></i> Kirim Pengajuan
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- Riwayat Tabel -->
+                <section id="history" class="hidden">
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left">
+                                <thead class="bg-slate-50 border-b">
+                                    <tr>
+                                        <th class="p-6 text-xs font-bold text-slate-400 uppercase">Waktu Pengajuan</th>
+                                        <th class="p-6 text-xs font-bold text-slate-400 uppercase">Nama Siswa</th>
+                                        <th class="p-6 text-xs font-bold text-slate-400 uppercase">Alasan & Jam</th>
+                                        <th class="p-6 text-xs font-bold text-slate-400 uppercase">Status</th>
+                                        <th class="p-6 text-xs font-bold text-slate-400 uppercase text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="history-body" class="divide-y divide-slate-50">
+                                    <!-- Diisi oleh JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="no-data" class="p-20 text-center text-slate-300 italic hidden">Belum ada pengajuan.</div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Area Cetak -->
+            <section id="print-area" class="print-only bg-white text-black p-12 font-serif">
+                <div class="flex items-center justify-between border-b-4 border-black pb-4 mb-8">
+                    <img src="https://smasa-magetan.sch.id/wp-content/uploads/2023/06/LOGO-SMA-NEGERI-1-MAGETAN-258x300.png" class="w-24">
+                    <div class="text-center flex-1">
+                        <h2 class="text-lg font-bold uppercase leading-tight">Pemerintah Provinsi Jawa Timur</h2>
+                        <h2 class="text-lg font-bold uppercase leading-tight">Dinas Pendidikan</h2>
+                        <h1 class="text-2xl font-black uppercase leading-tight">SMA Negeri 1 Magetan</h1>
+                    </div>
+                </div>
+                <h3 class="text-center font-bold text-xl underline mb-8">SURAT KETERANGAN DISPENSASI</h3>
+                <div class="space-y-4 mb-20">
+                    <p>Menerangkan bahwa siswa berikut:</p>
+                    <div class="ml-10 space-y-2">
+                        <div class="grid grid-cols-[120px_10px_1fr]"><span>Nama</span><span>:</span><span id="p-nama" class="font-bold"></span></div>
+                        <div class="grid grid-cols-[120px_10px_1fr]"><span>Kelas</span><span>:</span><span id="p-kelas"></span></div>
+                        <div class="grid grid-cols-[120px_10px_1fr]"><span>Alasan</span><span>:</span><span id="p-alasan"></span></div>
+                        <div class="grid grid-cols-[120px_10px_1fr]"><span>Waktu</span><span>:</span><span id="p-waktu"></span></div>
+                    </div>
+                </div>
+                <div class="flex justify-end mr-10 mt-20">
+                    <div class="text-center">
+                        <p>Magetan, <span id="p-date"></span></p>
+                        <p class="mb-24">Mengetahui,</p>
+                        <p class="font-bold underline">Guru Piket / Kesiswaan</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-8 right-8 bg-slate-900 text-white px-8 py-4 rounded-2xl shadow-2xl transition-all opacity-0 pointer-events-none translate-y-10 z-50">
+        Berhasil!
+    </div>
+
+    <script>
+let dispensations = [];
+
+function init() {
+    lucide.createIcons();
+
+    document.getElementById('current-date').innerText =
+        new Date().toLocaleDateString('id-ID', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+
+    loadData();
+    showSection('dashboard');
+}
+
+// ==========================
+// PINDAH MENU
+// ==========================
+function showSection(id) {
+    document.querySelectorAll('main section:not(.print-only)')
+        .forEach(s => s.classList.add('hidden'));
+
+    document.getElementById(id).classList.remove('hidden');
+
+    document.querySelectorAll('nav button')
+        .forEach(b => b.classList.remove('bg-white/10', 'border-white'));
+
+    const btn = document.getElementById('btn-' + id);
+    if (btn) btn.classList.add('bg-white/10', 'border-white');
+
+    const titles = {
+        dashboard: 'Dashboard',
+        form: 'Ajukan Dispensasi',
+        history: 'Riwayat Pengajuan'
+    };
+
+    document.getElementById('section-title').innerText = titles[id];
+}
+
+// ==========================
+// SUBMIT FORM
+// ==========================
+function handleSubmit(e) {
+    e.preventDefault();
+
+    const data = {
+        Timestamp: new Date().toLocaleString('id-ID'),
+        Nama: document.getElementById('Nama').value,
+        Kelas: document.getElementById('Kelas').value,
+        NISN: document.getElementById('NISN').value,
+        Alasan: document.getElementById('Alasan').value,
+        Mulai: document.getElementById('Mulai').value,
+        Selesai: document.getElementById('Selesai').value,
+        Status: 'Menunggu'
+    };
+
+    google.script.run
+        .withSuccessHandler(() => {
+            showToast("Pengajuan berhasil disimpan!");
+            loadData();
+            document.getElementById('dispensation-form').reset();
+            showSection('history');
+        })
+        .withFailureHandler(err => {
+            showToast("Gagal: " + err.message);
+        })
+        .saveDispensation(data);
+}
+
+// ==========================
+// LOAD DATA
+// ==========================
+function loadData() {
+    google.script.run
+        .withSuccessHandler(data => {
+            dispensations = data || [];
+            renderHistory();
+            updateStats();
+        })
+        .withFailureHandler(err => {
+            showToast("Gagal memuat data!");
+        })
+        .getAllDispensations();
+}
+
+// ==========================
+// RENDER TABEL
+// ==========================
+function renderHistory() {
+    const tbody = document.getElementById('history-body');
+    const noData = document.getElementById('no-data');
+
+    if (!dispensations.length) {
+        tbody.innerHTML = '';
+        noData.classList.remove('hidden');
+        return;
+    }
+
+    noData.classList.add('hidden');
+
+    tbody.innerHTML = dispensations.map((item, index) => `
+        <tr>
+            <td class="p-4 text-xs">${item.Timestamp}</td>
+            <td class="p-4 font-bold">${item.Nama}<br>
+                <span class="text-xs text-gray-400">${item.Kelas} - ${item.NISN}</span>
+            </td>
+            <td class="p-4 text-sm">
+                ${item.Alasan}<br>
+                <span class="text-xs text-maroon">${item.Mulai} - ${item.Selesai}</span>
+            </td>
+            <td class="p-4">
+                <span class="px-2 py-1 text-xs rounded-full ${
+                    item.Status === 'Disetujui'
+                        ? 'bg-green-100 text-green-700'
+                        : 'bg-orange-100 text-orange-700'
+                }">${item.Status}</span>
+            </td>
+            <td class="p-4 text-right">
+                ${
+                    item.Status === 'Menunggu'
+                        ? `<button onclick="approve(${item.row})"
+                            class="text-xs bg-black text-white px-3 py-1 rounded">
+                            Setujui
+                           </button>`
+                        : `<button onclick="printDoc(${index})"
+                            class="text-xs bg-maroon text-white px-3 py-1 rounded">
+                            Cetak
+                           </button>`
+                }
+            </td>
+        </tr>
+    `).join('');
+}
+
+// ==========================
+// APPROVE
+// ==========================
+function approve(row) {
+    google.script.run
+        .withSuccessHandler(() => {
+            showToast("Status disetujui!");
+            loadData();
+        })
+        .withFailureHandler(err => {
+            showToast("Error: " + err.message);
+        })
+        .approveDispensation(row);
+}
+
+
+// ==========================
+// CETAK
+// ==========================
+function printDoc(index) {
+    const item = dispensations[index];
+
+    document.getElementById('p-nama').innerText = item.Nama;
+    document.getElementById('p-kelas').innerText = item.Kelas;
+    document.getElementById('p-alasan').innerText = item.Alasan;
+    document.getElementById('p-waktu').innerText =
+        item.Mulai + " s/d " + item.Selesai;
+
+    document.getElementById('p-date').innerText =
+        new Date().toLocaleDateString('id-ID');
+
+    window.print();
+}
+
+// ==========================
+// UPDATE STATISTIK
+// ==========================
+function updateStats() {
+    document.getElementById('stat-total').innerText = dispensations.length;
+    document.getElementById('stat-approved').innerText =
+        dispensations.filter(i => i.Status === 'Disetujui').length;
+    document.getElementById('stat-pending').innerText =
+        dispensations.filter(i => i.Status === 'Menunggu').length;
+}
+
+// ==========================
+// TOAST
+// ==========================
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg;
+    t.classList.remove('opacity-0');
+    setTimeout(() => t.classList.add('opacity-0'), 3000);
+}
+
+window.onload = init;
+</script>
+</body>
+</html>
